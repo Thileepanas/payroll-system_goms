@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}HR Dashboard - GEPL Payroll{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">HR Overview</h4>
+    <span class="text-muted fw-semibold">{{ month }}/{{ year }}</span>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card h-100 border-start border-4 border-success shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Present Today</h6>
+                <h3 class="fw-bold text-success mb-0">{{ present }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-start border-4 border-danger shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Absent Today</h6>
+                <h3 class="fw-bold text-danger mb-0">{{ absent }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-start border-4 border-warning shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Pending Leaves</h6>
+                <h3 class="fw-bold text-warning mb-0">{{ pending_leaves }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-start border-4 border-primary shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Monthly Payroll</h6>
+                <h3 class="fw-bold text-primary mb-0">₹ {{ "{:,.2f}".format(payroll) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row g-4 mt-2">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-calendar-check fs-1 text-primary mb-3"></i>
+                <h5 class="fw-bold">Mark Today's Attendance</h5>
+                <p class="text-muted">Record attendance for staff quickly.</p>
+                <a href="{{ url_for('attendance') }}" class="btn btn-primary px-4">Go to Attendance</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-cash-stack fs-1 text-success mb-3"></i>
+                <h5 class="fw-bold">Generate Payroll</h5>
+                <p class="text-muted">Calculate salaries based on attendance.</p>
+                <a href="{{ url_for('payslip_list') }}" class="btn btn-success px-4">View Payroll</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

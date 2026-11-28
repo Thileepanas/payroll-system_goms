@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h4 class="fw-bold mb-4">Salary Structure Settings</h4>
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="alert alert-info py-2 mb-4">
+                        <i class="bi bi-info-circle me-1"></i> Total percentage must equal 100%.
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Basic Pay (%)</label>
+                            <input type="number" step="0.1" name="basic_pct" class="form-control" value="{{ split.basic }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">HRA (%)</label>
+                            <input type="number" step="0.1" name="hra_pct" class="form-control" value="{{ split.hra }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Conveyance (%)</label>
+                            <input type="number" step="0.1" name="conveyance_pct" class="form-control" value="{{ split.conveyance }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Medical (%)</label>
+                            <input type="number" step="0.1" name="medical_pct" class="form-control" value="{{ split.medical }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Special Allowance (%)</label>
+                            <input type="number" step="0.1" name="special_pct" class="form-control" value="{{ split.special }}" required>
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

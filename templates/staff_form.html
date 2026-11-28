@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if staff else 'New' }} Staff - GEPL Payroll{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">{{ 'Edit' if staff else 'Add New' }} Staff</h4>
+            <a href="{{ url_for('staff_list') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Staff Code <span class="text-danger">*</span></label>
+                            <input type="text" name="staff_code" class="form-control" value="{{ staff.staff_code if staff else '' }}" required {% if staff %}readonly{% endif %}>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" value="{{ staff.name if staff else '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                            <input type="text" name="category" class="form-control" value="{{ staff.category if staff else '' }}" required placeholder="e.g. Electrician, Helper">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Assigned Party <span class="text-danger">*</span></label>
+                            <select name="party_id" class="form-select" required>
+                                <option value="" disabled {% if not staff %}selected{% endif %}>Select Party</option>
+                                {% for p in parties %}
+                                    <option value="{{ p.id }}" {% if staff and staff.party_id == p.id %}selected{% endif %}>{{ p.party_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone</label>
+                            <input type="text" name="phone" class="form-control" value="{{ staff.phone if staff else '' }}">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Monthly Salary (₹) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" step="0.01" name="salary_rate" class="form-control" value="{{ staff.salary_rate if staff else '' }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Monthly Bill Rate (₹) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" step="0.01" name="bill_rate" class="form-control" value="{{ staff.bill_rate if staff else '' }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Join Date</label>
+                            <input type="date" name="join_date" class="form-control" value="{{ staff.join_date.strftime('%Y-%m-%d') if staff and staff.join_date else '' }}">
+                        </div>
+
+                        {% if staff %}
+                        <div class="col-12 mt-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if staff.is_active %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold" for="is_active">Active Status</label>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i> Save Staff</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

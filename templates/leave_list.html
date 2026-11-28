@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Leaves - GEPL Payroll{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Leave Requests</h4>
+    {% if current_user.role in ['admin', 'hr'] %}
+    <a href="{{ url_for('leave_new') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Leave</a>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white py-3">
+        <ul class="nav nav-pills card-header-pills">
+            <li class="nav-item"><a class="nav-link {% if status == 'pending' %}active{% endif %}" href="{{ url_for('leave_list', status='pending') }}">Pending</a></li>
+            <li class="nav-item"><a class="nav-link {% if status == 'approved' %}active{% endif %}" href="{{ url_for('leave_list', status='approved') }}">Approved</a></li>
+            <li class="nav-item"><a class="nav-link {% if status == 'rejected' %}active{% endif %}" href="{{ url_for('leave_list', status='rejected') }}">Rejected</a></li>
+            <li class="nav-item"><a class="nav-link {% if status == 'all' %}active{% endif %}" href="{{ url_for('leave_list', status='all') }}">All</a></li>
+        </ul>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Staff Name</th>
+                        <th>Leave Type</th>
+                        <th>From - To</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th class="pe-4 text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in leaves %}
+                    <tr>
+                        <td class="ps-4 fw-bold">{{ leave.staff.name }}</td>
+                        <td><span class="badge bg-secondary">{{ leave.leave_type }}</span></td>
+                        <td>{{ leave.from_date.strftime('%d %b') }} - {{ leave.to_date.strftime('%d %b %Y') }}</td>
+                        <td>{{ leave.reason or '-' }}</td>
+                        <td>
+                            {% if leave.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif leave.status == 'approved' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% else %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td class="pe-4 text-end">
+                            {% if leave.status == 'pending' and current_user.role in ['admin', 'hr'] %}
+                                <form action="{{ url_for('leave_action', lid=leave.id, action='approve') }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i></button>
+                                </form>
+                                <form action="{{ url_for('leave_action', lid=leave.id, action='reject') }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted small">No Action</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted">No leave requests found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

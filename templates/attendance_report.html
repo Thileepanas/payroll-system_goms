@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Report - GEPL Payroll{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Attendance Report</h4>
+    <a href="{{ url_for('attendance') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back to Mark</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Month</label>
+                <select name="month" class="form-select">
+                    {% for m in range(1, 13) %}
+                        <option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ calendar.month_name[m] if calendar else m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Year</label>
+                <input type="number" name="year" class="form-control" value="{{ year }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Party</label>
+                <select name="party_id" class="form-select">
+                    <option value="">All Parties</option>
+                    {% for p in parties %}
+                        <option value="{{ p.id }}" {% if party_id == p.id %}selected{% endif %}>{{ p.party_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm text-center mb-0" style="font-size: 0.85rem;">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-start ps-3" style="min-width: 150px;">Staff Name</th>
+                        {% for d in range(1, num_days + 1) %}
+                            <th style="width: 30px;">{{ d }}</th>
+                        {% endfor %}
+                        <th class="table-success">P</th>
+                        <th class="table-danger">A</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in report %}
+                    <tr>
+                        <td class="text-start ps-3 fw-semibold">{{ row.staff.name }}<br><small class="text-muted">{{ row.staff.staff_code }}</small></td>
+                        {% for d in range(1, num_days + 1) %}
+                            {% set status = row.day_map.get(d, '') %}
+                            <td class="{% if status == 'P' %}bg-success text-white{% elif status == 'A' %}bg-danger text-white{% elif status == 'L' %}bg-warning text-dark{% elif status == 'HD' %}bg-info text-dark{% endif %}">
+                                {{ status }}
+                            </td>
+                        {% endfor %}
+                        <td class="fw-bold text-success">{{ row.counts.P }}</td>
+                        <td class="fw-bold text-danger">{{ row.counts.A }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="{{ num_days + 3 }}" class="py-4 text-muted">No records found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

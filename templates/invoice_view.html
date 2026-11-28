@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice - {{ inv.invoice_no }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Invoice: {{ inv.invoice_no }}</h4>
+    <a href="{{ url_for('invoice_list') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-muted">Billed To:</h6>
+                <h5 class="fw-bold">{{ inv.party.party_name }}</h5>
+                <p class="mb-1">{{ inv.party.address or 'No address' }}</p>
+                <p>GST: {{ inv.party.gst_no or 'N/A' }}</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <h6 class="text-muted">Invoice Details:</h6>
+                <p class="mb-1"><strong>Date:</strong> {{ inv.month }}/{{ inv.year }}</p>
+                <p class="mb-1"><strong>Total Amount:</strong> ₹ {{ inv.total_amount }}</p>
+                <p><strong>Status:</strong> <span class="badge bg-{{ 'success' if inv.status == 'paid' else 'warning' }}">{{ inv.status|upper }}</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-bold">Line Items</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Description</th>
+                    <th>Days/Hrs</th>
+                    <th>Rate</th>
+                    <th class="pe-4 text-end">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inv.items %}
+                <tr>
+                    <td class="ps-4">{{ item.staff.name }} ({{ item.staff.staff_code }})</td>
+                    <td>{{ item.days }}</td>
+                    <td>₹{{ item.rate }}</td>
+                    <td class="pe-4 text-end">₹{{ item.amount }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if inv.status != 'paid' %}
+<div class="card shadow-sm mt-4 border-primary">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3">Record Payment</h6>
+        <form action="{{ url_for('invoice_payment', iid=inv.id) }}" method="POST" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Amount Received (₹)</label>
+                <input type="number" step="0.01" name="amount" class="form-control" required>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100">Add Payment</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

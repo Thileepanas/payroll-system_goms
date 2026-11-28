@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - GEPL Payroll{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Admin Overview</h4>
+    <span class="text-muted fw-semibold">{{ month }}/{{ year }}</span>
+</div>
+
+<!-- Top Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card h-100 border-start border-4 border-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Parties</h6>
+                        <h3 class="fw-bold mb-0">{{ stats.parties }}</h3>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                        <i class="bi bi-diagram-3 text-primary fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-start border-4 border-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Active Staff</h6>
+                        <h3 class="fw-bold mb-0">{{ stats.staff }}</h3>
+                    </div>
+                    <div class="bg-success bg-opacity-10 p-3 rounded-circle">
+                        <i class="bi bi-people text-success fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-start border-4 border-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Vendors</h6>
+                        <h3 class="fw-bold mb-0">{{ stats.vendors }}</h3>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 p-3 rounded-circle">
+                        <i class="bi bi-truck text-warning fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-start border-4 border-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Documents</h6>
+                        <h3 class="fw-bold mb-0">{{ stats.documents }}</h3>
+                    </div>
+                    <div class="bg-info bg-opacity-10 p-3 rounded-circle">
+                        <i class="bi bi-folder text-info fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Financial Summary -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-white-50">Total Billing</h6>
+                <h3 class="fw-bold mb-0">₹ {{ "{:,.2f}".format(billing) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-white-50">Payroll Expense</h6>
+                <h3 class="fw-bold mb-0">₹ {{ "{:,.2f}".format(payroll) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-dark-50">Material Purchase</h6>
+                <h3 class="fw-bold mb-0">₹ {{ "{:,.2f}".format(purchase) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-white-50">Net Profit</h6>
+                <h3 class="fw-bold mb-0">₹ {{ "{:,.2f}".format(profit) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Party Breakdown Table -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold">Party-wise Breakdown ({{ month }}/{{ year }})</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Party Name</th>
+                        <th>Billing Amount</th>
+                        <th>Salary Expense</th>
+                        <th>Material Cost</th>
+                        <th class="pe-4">Profit/Loss</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in party_breakdown %}
+                    <tr>
+                        <td class="ps-4 fw-semibold">{{ p.name }}</td>
+                        <td class="text-primary fw-semibold">₹ {{ "{:,.2f}".format(p.bill) }}</td>
+                        <td class="text-danger">₹ {{ "{:,.2f}".format(p.salary) }}</td>
+                        <td class="text-warning">₹ {{ "{:,.2f}".format(p.material) }}</td>
+                        <td class="pe-4">
+                            {% if p.profit >= 0 %}
+                                <span class="text-success fw-bold"><i class="bi bi-arrow-up-right"></i> ₹ {{ "{:,.2f}".format(p.profit) }}</span>
+                            {% else %}
+                                <span class="text-danger fw-bold"><i class="bi bi-arrow-down-right"></i> ₹ {{ "{:,.2f}".format(p.profit) }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center py-4 text-muted">No data available for this month.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

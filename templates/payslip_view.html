@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Payslip - {{ staff.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">Payslip Details</h4>
+            <div>
+                {% if current_user.role in ['admin', 'hr'] %}
+                    <a href="{{ url_for('payslip_list', month=ps.month, year=ps.year) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back to List</a>
+                {% else %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+                {% endif %}
+                
+                <button onclick="window.print()" class="btn btn-primary btn-sm ms-2"><i class="bi bi-printer"></i> Print</button>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0" id="printableArea">
+            <div class="card-body p-5">
+                <!-- Header -->
+                <div class="text-center border-bottom pb-4 mb-4">
+                    <h3 class="fw-bold text-uppercase mb-1">GOMS ELECTRICALS PVT LTD</h3>
+                    <p class="text-muted mb-0">Chennai, Tamil Nadu</p>
+                    <h5 class="mt-3 fw-semibold bg-light py-2 rounded">Payslip for {{ calendar.month_name[ps.month] if calendar else ps.month }} {{ ps.year }}</h5>
+                </div>
+
+                <!-- Employee Details -->
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <p class="mb-1"><strong>Employee Name:</strong> {{ staff.name }}</p>
+                        <p class="mb-1"><strong>Employee Code:</strong> {{ staff.staff_code }}</p>
+                        <p class="mb-0"><strong>Designation:</strong> {{ staff.category }}</p>
+                    </div>
+                    <div class="col-6 text-end">
+                        <p class="mb-1"><strong>Party:</strong> {{ staff.party.party_name }}</p>
+                        <p class="mb-1"><strong>Join Date:</strong> {{ staff.join_date.strftime('%d %b %Y') }}</p>
+                        <p class="mb-0"><strong>Status:</strong> <span class="badge bg-{{ 'success' if ps.status == 'paid' else 'warning' }}">{{ ps.status|upper }}</span></p>
+                    </div>
+                </div>
+
+                <!-- Earnings & Deductions -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr><th colspan="2" class="text-center">Earnings</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Basic Pay</td><td class="text-end">{{ ps.earned_basic }}</td></tr>
+                                <tr><td>HRA</td><td class="text-end">{{ ps.earned_hra }}</td></tr>
+                                <tr><td>Conveyance</td><td class="text-end">{{ ps.earned_conveyance }}</td></tr>
+                                <tr><td>Medical</td><td class="text-end">{{ ps.earned_medical }}</td></tr>
+                                <tr><td>Special Allowance</td><td class="text-end">{{ ps.earned_special }}</td></tr>
+                                <tr><td>Overtime (OT)</td><td class="text-end">{{ ps.ot_amount }}</td></tr>
+                                <tr class="table-success fw-bold"><td>Gross Salary</td><td class="text-end">{{ ps.gross_earned + ps.ot_amount }}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr><th colspan="2" class="text-center">Deductions</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>EPF (12%)</td><td class="text-end">{{ ps.epf }}</td></tr>
+                                <tr><td>ESI</td><td class="text-end">{{ ps.esi }}</td></tr>
+                                <tr><td>Professional Tax</td><td class="text-end">{{ ps.pt }}</td></tr>
+                                <tr><td>TDS</td><td class="text-end">{{ ps.tds }}</td></tr>
+                                <tr><td colspan="2">&nbsp;</td></tr>
+                                <tr><td colspan="2">&nbsp;</td></tr>
+                                <tr class="table-danger fw-bold"><td>Total Deductions</td><td class="text-end">{{ ps.total_deduction }}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Net Pay -->
+                <div class="bg-dark text-white p-3 rounded d-flex justify-content-between align-items-center mt-3">
+                    <h5 class="mb-0">Net Payable Amount</h5>
+                    <h4 class="mb-0">₹ {{ ps.net_salary }}</h4>
+                </div>
+                {% if ps.status != 'paid' and current_user.role in ['admin', 'hr'] %}
+                <div class="text-center mt-4">
+                    <form action="{{ url_for('payslip_mark_paid', pid=ps.id) }}" method="POST">
+                        <button type="submit" class="btn btn-success px-5 py-2 fw-bold" onclick="return confirm('Are you sure you want to mark this as Paid?');">
+                            <i class="bi bi-check-circle me-1"></i> Mark as Paid
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+                
+                <div class="text-center mt-4 pt-4 border-top">
+                    <small class="text-muted">This is a computer-generated payslip and does not require a signature.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

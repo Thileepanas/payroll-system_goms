@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if user else 'New' }} User{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">{{ 'Edit' if user else 'Create New' }} User</h4>
+            <a href="{{ url_for('user_list') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Username <span class="text-danger">*</span></label>
+                        <input type="text" name="username" class="form-control" value="{{ user.username if user else '' }}" required {% if user %}readonly{% endif %}>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password {% if not user %}<span class="text-danger">*</span>{% endif %}</label>
+                        <input type="password" name="password" class="form-control" {% if not user %}required{% endif %} placeholder="{{ 'Leave blank to keep current password' if user else 'Enter password' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Role <span class="text-danger">*</span></label>
+                        <select name="role" class="form-select" required>
+                            <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>Admin</option>
+                            <option value="hr" {% if user and user.role == 'hr' %}selected{% endif %}>HR</option>
+                            <option value="employee" {% if user and user.role == 'employee' %}selected{% endif %}>Employee</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Link to Staff (Optional)</label>
+                        <select name="staff_id" class="form-select">
+                            <option value="">-- None --</option>
+                            {% for s in staff_list %}
+                                <option value="{{ s.id }}" {% if user and user.staff_id == s.id %}selected{% endif %}>{{ s.name }} ({{ s.staff_code }})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">The salary will be displayed on their dashboard only if the user is linked to a Staff profile.</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Save User</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

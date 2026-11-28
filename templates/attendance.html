@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance - GEPL Payroll{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Mark Attendance</h4>
+    <a href="{{ url_for('attendance_report', month=month, year=year) }}" class="btn btn-outline-primary"><i class="bi bi-file-earmark-bar-graph me-1"></i> View Report</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Select Party</label>
+                <select name="party_id" class="form-select" required>
+                    <option value="">-- Choose Party --</option>
+                    {% for p in parties %}
+                        <option value="{{ p.id }}" {% if party_id == p.id %}selected{% endif %}>{{ p.party_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Select Date</label>
+                <input type="date" name="att_date" class="form-control" value="{{ selected_date or '' }}" required>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-secondary w-100"><i class="bi bi-search"></i> Load Staff</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if party_id and selected_date %}
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold">Staff List for {{ selected_date }}</h6>
+        <span class="badge bg-primary">{{ staff_list|length }} Staff</span>
+    </div>
+    <div class="card-body p-0">
+        <form method="POST">
+            <input type="hidden" name="party_id" value="{{ party_id }}">
+            <input type="hidden" name="att_date" value="{{ selected_date }}">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Code</th>
+                            <th>Name</th>
+                            <th class="text-center pe-4">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in staff_list %}
+                        <tr>
+                            <td class="ps-4 fw-semibold">{{ s.staff_code }}</td>
+                            <td class="fw-bold">{{ s.name }}</td>
+                            <td class="pe-4 text-center">
+                                <div class="btn-group" role="group">
+                                    {% set current_status = existing.get(s.id, 'P') %}
+                                    
+                                    <input type="radio" class="btn-check" name="status_{{ s.id }}" id="p_{{ s.id }}" value="P" {% if current_status == 'P' %}checked{% endif %}>
+                                    <label class="btn btn-outline-success btn-sm" for="p_{{ s.id }}">Present</label>
+
+                                    <input type="radio" class="btn-check" name="status_{{ s.id }}" id="a_{{ s.id }}" value="A" {% if current_status == 'A' %}checked{% endif %}>
+                                    <label class="btn btn-outline-danger btn-sm" for="a_{{ s.id }}">Absent</label>
+
+                                    <input type="radio" class="btn-check" name="status_{{ s.id }}" id="l_{{ s.id }}" value="L" {% if current_status == 'L' %}checked{% endif %}>
+                                    <label class="btn btn-outline-warning btn-sm" for="l_{{ s.id }}">Leave</label>
+                                    
+                                    <input type="radio" class="btn-check" name="status_{{ s.id }}" id="hd_{{ s.id }}" value="HD" {% if current_status == 'HD' %}checked{% endif %}>
+                                    <label class="btn btn-outline-info btn-sm" for="hd_{{ s.id }}">Half Day</label>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white text-end py-3">
+                <button type="submit" class="btn btn-primary px-5"><i class="bi bi-save me-1"></i> Save Attendance</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

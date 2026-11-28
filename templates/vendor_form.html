@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if vendor else 'New' }} Vendor{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">{{ 'Edit' if vendor else 'Add New' }} Vendor</h4>
+            <a href="{{ url_for('vendor_list') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Vendor Name <span class="text-danger">*</span></label>
+                            <input type="text" name="vendor_name" class="form-control" value="{{ vendor.vendor_name if vendor else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Category</label>
+                            <input type="text" name="category" class="form-control" value="{{ vendor.category if vendor else '' }}" placeholder="e.g., Materials, Transport">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Contact Person</label>
+                            <input type="text" name="contact_person" class="form-control" value="{{ vendor.contact_person if vendor else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone</label>
+                            <input type="text" name="phone" class="form-control" value="{{ vendor.phone if vendor else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">GST No</label>
+                            <input type="text" name="gst_no" class="form-control" value="{{ vendor.gst_no if vendor else '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Address</label>
+                            <textarea name="address" class="form-control" rows="2">{{ vendor.address if vendor else '' }}</textarea>
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save"></i> Save Vendor</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

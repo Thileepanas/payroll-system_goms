@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Apply Leave - GEPL Payroll{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">Apply for Leave</h4>
+            {% if current_user.role in ['admin', 'hr'] %}
+    <a href="{{ url_for('leave_list') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back to List</a>
+{% else %}
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+{% endif %}
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    {% if current_user.role in ['admin', 'hr'] %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select Staff <span class="text-danger">*</span></label>
+                        <select name="staff_id" class="form-select" required>
+                            <option value="">Choose Staff</option>
+                            {% for s in staff_list %}
+                                <option value="{{ s.id }}">{{ s.name }} ({{ s.staff_code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Leave Type <span class="text-danger">*</span></label>
+                        <select name="leave_type" class="form-select" required>
+                            <option value="Casual Leave">Casual Leave</option>
+                            <option value="Sick Leave">Sick Leave</option>
+                            <option value="Paid Leave">Paid Leave</option>
+                            <option value="Unpaid Leave">Unpaid Leave</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">From Date <span class="text-danger">*</span></label>
+                            <input type="date" name="from_date" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">To Date <span class="text-danger">*</span></label>
+                            <input type="date" name="to_date" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Reason</label>
+                        <textarea name="reason" class="form-control" rows="3" placeholder="Provide a reason for leave..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Submit Application</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

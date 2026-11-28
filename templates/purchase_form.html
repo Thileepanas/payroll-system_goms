@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}New Purchase{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">Record New Purchase</h4>
+            <a href="{{ url_for('purchase_list') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Vendor <span class="text-danger">*</span></label>
+                            <select name="vendor_id" class="form-select" required>
+                                {% for v in vendors %}<option value="{{ v.id }}">{{ v.vendor_name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Party / Site <span class="text-danger">*</span></label>
+                            <select name="party_id" class="form-select" required>
+                                {% for p in parties %}<option value="{{ p.id }}">{{ p.party_name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Bill Date <span class="text-danger">*</span></label>
+                            <input type="date" name="bill_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Bill No</label>
+                            <input type="text" name="bill_no" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="item_description" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Amount (₹) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" name="amount" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Upload Bill</label>
+                            <input type="file" name="bill_file" class="form-control">
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save"></i> Save Purchase</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

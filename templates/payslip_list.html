@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Payroll - GEPL Payroll{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Payroll Management</h4>
+</div>
+
+<div class="card shadow-sm mb-4 border-primary border-start border-4">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3"><i class="bi bi-gear-fill text-primary me-2"></i>Generate Salary</h6>
+        <form action="{{ url_for('payroll_generate') }}" method="POST" class="row g-3 align-items-end" onsubmit="return confirm('Are you sure? This will calculate and update payslips for the selected month.');">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Month</label>
+                <select name="month" class="form-select">
+                    {% for m in range(1, 13) %}
+                        <option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Year</label>
+                <input type="number" name="year" class="form-control" value="{{ year }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Party (Optional)</label>
+                <select name="party_id" class="form-select">
+                    <option value="">All Parties</option>
+                    {% for p in parties %}
+                        <option value="{{ p.id }}">{{ p.party_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-calculator"></i> Generate</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h6 class="mb-0 fw-bold">Payslips for {{ month }}/{{ year }}</h6>
+        <div>
+            <a href="{{ url_for('export_salary_excel', month=month, year=year) }}" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+            <a href="{{ url_for('export_salary_pdf', month=month, year=year) }}" class="btn btn-sm btn-danger ms-1"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Staff</th>
+                        <th>Payout Days</th>
+                        <th>Gross Earned</th>
+                        <th>Deductions</th>
+                        <th>Net Salary</th>
+                        <th>Status</th>
+                        <th class="pe-4 text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ps in payslips %}
+                    <tr>
+                        <td class="ps-4 fw-bold">{{ ps.staff.name }} <br><small class="text-muted">{{ ps.staff.staff_code }}</small></td>
+                        <td>{{ ps.payout_days }}</td>
+                        <td class="text-primary">₹ {{ ps.gross_earned }}</td>
+                        <td class="text-danger">₹ {{ ps.total_deduction }}</td>
+                        <td class="fw-bold text-success">₹ {{ ps.net_salary }}</td>
+                        <td>
+                            {% if ps.status == 'paid' %}
+                                <span class="badge bg-success">Paid</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="pe-4 text-end">
+                            <a href="{{ url_for('payslip_view', pid=ps.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> View</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No payslips generated. Click "Generate" above.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
