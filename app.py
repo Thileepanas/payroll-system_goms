@@ -25,9 +25,12 @@ db.init_app(app)
 migrate = Migrate(app, db)
 with app.app_context():
     db.create_all()
-    if not User.query.filter_by(username='admin').first():
+    
+    existing_user = User.query.filter(func.lower(User.username) == 'admin').first()
+    
+    if not existing_user:
         admin = User(
-            username='Admin', 
+            username='admin', 
             password_hash=generate_password_hash('Goms@123'), 
             role='admin', 
             is_active_flag=True
@@ -35,6 +38,10 @@ with app.app_context():
         db.session.add(admin)
         db.session.commit()
         print("Admin user created successfully!")
+    else:
+        existing_user.password_hash = generate_password_hash('Goms@123')
+        db.session.commit()
+        print("Admin password updated successfully!")
 
 login_manager = LoginManager()
 login_manager.init_app(app)
