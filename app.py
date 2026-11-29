@@ -1051,8 +1051,5 @@ def user_edit(uid):
     return render_template('user_form.html', user=user, staff_list=staff_list)
 
 # ==================== MAIN ====================
-with app.app_context():
-    db.create_all()
-
 if __name__ == '__main__':
     app.run(debug=True)
