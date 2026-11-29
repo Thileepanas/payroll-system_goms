@@ -4,7 +4,7 @@ from datetime import datetime, date
 from decimal import Decimal
 from functools import wraps
 from flask_migrate import Migrate
-
+from werkzeug.security import generate_password_hash
 from flask import (Flask, render_template, request, redirect, url_for,
                    flash, session, send_file, abort)
 from flask_login import (LoginManager, login_user, logout_user,
@@ -25,6 +25,16 @@ db.init_app(app)
 migrate = Migrate(app, db)
 with app.app_context():
     db.create_all()
+    if not User.query.filter_by(username='admin').first():
+        admin = User(
+            username='Admin', 
+            password_hash=generate_password_hash('Goms@123'), 
+            role='admin', 
+            is_active_flag=True
+        )
+        db.session.add(admin)
+        db.session.commit()
+        print("Admin user created successfully!")
 
 login_manager = LoginManager()
 login_manager.init_app(app)
