@@ -70,6 +70,12 @@
                                     
                                     <input type="radio" class="btn-check" name="status_{{ s.id }}" id="hd_{{ s.id }}" value="HD" {% if current_status == 'HD' %}checked{% endif %}>
                                     <label class="btn btn-outline-info btn-sm" for="hd_{{ s.id }}">Half Day</label>
+
+                                    <input type="radio" class="btn-check" name="status_{{ s.id }}" id="wo_{{ s.id }}" value="WO" {% if current_status == 'WO' %}checked{% endif %}>
+                                    <label class="btn btn-outline-secondary btn-sm" for="wo_{{ s.id }}">Week Off</label>
+
+                                    <input type="radio" class="btn-check" name="status_{{ s.id }}" id="h_{{ s.id }}" value="H" {% if current_status == 'H' %}checked{% endif %}>
+                                    <label class="btn btn-outline-primary btn-sm" for="h_{{ s.id }}">Holiday</label>
                                 </div>
                             </td>
                         </tr>

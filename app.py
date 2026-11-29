@@ -542,7 +542,9 @@ def calculate_payslip(staff, month, year):
     present = sum(1 for s in day_map.values() if s == 'P')
     half = sum(1 for s in day_map.values() if s == 'HD')
     leave_paid = sum(1 for s in day_map.values() if s == 'L')
-    payout_days = Decimal(present) + Decimal(half) * Decimal('0.5') + Decimal(leave_paid)
+    week_off = sum(1 for s in day_map.values() if s == 'WO')
+    holiday = sum(1 for s in day_map.values() if s == 'H')
+    payout_days = Decimal(present) + Decimal(half) * Decimal('0.5') + Decimal(leave_paid) + Decimal(week_off) + Decimal(holiday)
 
     fixed_gross = Decimal(staff.salary_rate)
     per_day_salary = (fixed_gross / Decimal(num_days)).quantize(Decimal('0.01'))
