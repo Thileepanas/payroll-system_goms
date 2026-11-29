@@ -3,6 +3,7 @@ import calendar
 from datetime import datetime, date
 from decimal import Decimal
 from functools import wraps
+from flask_migrate import Migrate
 
 from flask import (Flask, render_template, request, redirect, url_for,
                    flash, session, send_file, abort)
@@ -16,11 +17,14 @@ from models import (db, User, Party, Staff, Attendance, Overtime, Leave,
                     Invoice, InvoiceItem, Payslip, Vendor, Purchase,
                     Document, Setting)
 
-
 app = Flask(__name__)
 app.config.from_object(Config)
 
-db.init_app(app)
+db.init_app(app) 
+
+migrate = Migrate(app, db)
+with app.app_context():
+    db.create_all()
 
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -1052,4 +1056,6 @@ def user_edit(uid):
 
 # ==================== MAIN ====================
 if __name__ == '__main__':
+    with app.app_context():
+        db.create_all()
     app.run(debug=True)
