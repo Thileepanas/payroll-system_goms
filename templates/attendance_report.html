@@ -3,9 +3,95 @@
 {% block title %}Attendance Report - GEPL Payroll{% endblock %}
 
 {% block content %}
+<style>
+    /* ஊழியர் பெயரை நிலைத்திருக்க வைக்கும் CSS */
+    .sticky-col {
+        position: sticky;
+        left: 0;
+        background-color: #fff !important;
+        z-index: 2;
+        border-right: 2px solid #dee2e6 !important;
+    }
+    .table-dark .sticky-col {
+        background-color: #212529 !important;
+        color: #fff !important;
+    }
+    /* சிறிய வண்ணப் புள்ளிகள் (Empty days) */
+    .status-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #e9ecef;
+    }
+</style>
+
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0">Attendance Report</h4>
-    <a href="{{ url_for('attendance') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back to Mark</a>
+    <div>
+        <a href="{{ url_for('attendance') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back to Mark</a>
+        <button onclick="window.print()" class="btn btn-outline-dark btn-sm ms-2"><i class="bi bi-printer"></i> Print</button>
+    </div>
+</div>
+
+<!-- Smart Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm border-0">
+            <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0 opacity-75">Total Staff</h6>
+                    <h3 class="mb-0 fw-bold">{{ report|length }}</h3>
+                </div>
+                <i class="bi bi-people fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm border-0">
+            <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0 opacity-75">Total Present (P)</h6>
+                    <h3 class="mb-0 fw-bold">
+                        {% set total_p = namespace(value=0) %}
+                        {% for row in report %}{% set total_p.value = total_p.value + row.counts.P %}{% endfor %}
+                        {{ total_p.value }}
+                    </h3>
+                </div>
+                <i class="bi bi-check-circle fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white shadow-sm border-0">
+            <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0 opacity-75">Total Absent (A)</h6>
+                    <h3 class="mb-0 fw-bold">
+                        {% set total_a = namespace(value=0) %}
+                        {% for row in report %}{% set total_a.value = total_a.value + row.counts.A %}{% endfor %}
+                        {{ total_a.value }}
+                    </h3>
+                </div>
+                <i class="bi bi-x-circle fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow-sm border-0">
+            <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0 opacity-75">Total Leaves (L)</h6>
+                    <h3 class="mb-0 fw-bold">
+                        {% set total_l = namespace(value=0) %}
+                        {% for row in report %}{% set total_l.value = total_l.value + row.counts.L %}{% endfor %}
+                        {{ total_l.value }}
+                    </h3>
+                </div>
+                <i class="bi bi-calendar-x fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="card shadow-sm mb-4">
@@ -33,45 +119,83 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> Filter</button>
             </div>
         </form>
     </div>
 </div>
 
 <div class="card shadow-sm">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-bordered table-sm text-center mb-0" style="font-size: 0.85rem;">
-                <thead class="table-dark">
-                    <tr>
-                        <th class="text-start ps-3" style="min-width: 150px;">Staff Name</th>
-                        {% for d in range(1, num_days + 1) %}
-                            <th style="width: 30px;">{{ d }}</th>
-                        {% endfor %}
-                        <th class="table-success">P</th>
-                        <th class="table-danger">A</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in report %}
-                    <tr>
-                        <td class="text-start ps-3 fw-semibold">{{ row.staff.name }}<br><small class="text-muted">{{ row.staff.staff_code }}</small></td>
-                        {% for d in range(1, num_days + 1) %}
-                            {% set status = row.day_map.get(d, '') %}
-                            <td class="{% if status == 'P' %}bg-success text-white{% elif status == 'A' %}bg-danger text-white{% elif status == 'L' %}bg-warning text-dark{% elif status == 'HD' %}bg-info text-dark{% endif %}">
-                                {{ status }}
-                            </td>
-                        {% endfor %}
-                        <td class="fw-bold text-success">{{ row.counts.P }}</td>
-                        <td class="fw-bold text-danger">{{ row.counts.A }}</td>
-                    </tr>
-                    {% else %}
-                    <tr><td colspan="{{ num_days + 3 }}" class="py-4 text-muted">No records found.</td></tr>
+    <div class="card-body p-0" style="max-height: 70vh; overflow-y: auto; overflow-x: auto;">
+        <table class="table table-bordered table-sm text-center mb-0" style="font-size: 0.8rem; white-space: nowrap;">
+            <thead class="table-dark" style="position: sticky; top: 0; z-index: 3;">
+                <tr>
+                    <th class="text-start ps-3 sticky-col" style="min-width: 180px;">Staff Name</th>
+                    {% for d in range(1, num_days + 1) %}
+                        <th style="width: 28px;">{{ d }}</th>
                     {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                    <!-- Summary Columns -->
+                    <th class="bg-success text-white" title="Present">P</th>
+                    <th class="bg-danger text-white" title="Absent">A</th>
+                    <th class="bg-warning text-dark" title="Leave">L</th>
+                    <th class="bg-info text-dark" title="Half Day">HD</th>
+                    <th class="bg-secondary text-white" title="Week Off">WO</th>
+                    <th class="bg-primary text-white" title="Holiday">H</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in report %}
+                <tr>
+                    <td class="text-start ps-3 fw-semibold sticky-col">
+                        {{ row.staff.name }}<br>
+                        <small class="text-muted">{{ row.staff.staff_code }}</small>
+                    </td>
+                    {% for d in range(1, num_days + 1) %}
+                        {% set status = row.day_map.get(d, '') %}
+                        <td class="{% if status == 'P' %}bg-success text-white{% elif status == 'A' %}bg-danger text-white{% elif status == 'L' %}bg-warning text-dark{% elif status == 'HD' %}bg-info text-dark{% elif status == 'WO' %}bg-secondary text-white{% elif status == 'H' %}bg-primary text-white{% endif %}">
+                            {% if status %}{{ status }}{% else %}<span class="status-dot"></span>{% endif %}
+                        </td>
+                    {% endfor %}
+                    <!-- Summary Counts -->
+                    <td class="fw-bold text-success bg-light">{{ row.counts.P }}</td>
+                    <td class="fw-bold text-danger bg-light">{{ row.counts.A }}</td>
+                    <td class="fw-bold text-warning bg-light">{{ row.counts.L }}</td>
+                    <td class="fw-bold text-info bg-light">{{ row.counts.HD }}</td>
+                    <td class="fw-bold text-secondary bg-light">{{ row.counts.WO }}</td>
+                    <td class="fw-bold text-primary bg-light">{{ row.counts.H }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="{{ num_days + 7 }}" class="py-4 text-muted">No records found.</td></tr>
+                {% endfor %}
+            </tbody>
+            
+            <!-- Footer Totals -->
+            {% if report %}
+            <tfoot class="table-dark fw-bold" style="position: sticky; bottom: 0; z-index: 3;">
+                {% set ns = namespace(p=0, a=0, l=0, hd=0, wo=0, h=0) %}
+                {% for row in report %}
+                    {% set ns.p = ns.p + row.counts.P %}
+                    {% set ns.a = ns.a + row.counts.A %}
+                    {% set ns.l = ns.l + row.counts.L %}
+                    {% set ns.hd = ns.hd + row.counts.HD %}
+                    {% set ns.wo = ns.wo + row.counts.WO %}
+                    {% set ns.h = ns.h + row.counts.H %}
+                {% endfor %}
+                <tr>
+                    <td class="text-start ps-3 sticky-col">TOTAL</td>
+                    {% for d in range(1, num_days + 1) %}
+                        <td></td>
+                    {% endfor %}
+                    <td>{{ ns.p }}</td>
+                    <td>{{ ns.a }}</td>
+                    <td>{{ ns.l }}</td>
+                    <td>{{ ns.hd }}</td>
+                    <td>{{ ns.wo }}</td>
+                    <td>{{ ns.h }}</td>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
     </div>
 </div>
 {% endblock %}
